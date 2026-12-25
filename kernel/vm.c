@@ -143,31 +143,31 @@ walkaddr(pagetable_t pagetable, uint64 va)
 
 #if defined(LAB_PGTBL) || defined(SOL_MMAP) || defined(SOL_COW)
 void
-rec(pagetable_t pagetable, int depth)
+rec(pagetable_t pagetable, int depth, uint64 virtual_address)
 {
   for(int i = 0; i < 512; i++){
     pte_t pte = pagetable[i];
     if((pte & PTE_V)){
+    uint64 entry_virtual_address = virtual_address | ((uint64)i << PXSHIFT(depth));
 
       uint64 pa = PTE2PA(pte);
 
-      for(int d = 0; d < depth; d++)
+      for(int d = depth; d <= 2; d++)
         printf(" ..");
 
-      printf("%d: pte %p pa %p\n", i, (void*)pte, (void*)pa);
+      printf("%p: pte %p pa %p\n", (void *)entry_virtual_address, (void*)pte, (void*)pa);
 
       if(!(pte & (PTE_R|PTE_W|PTE_X)))
-        rec((pagetable_t)pa, depth + 1);
+        rec((pagetable_t)pa, depth - 1, entry_virtual_address);
     }
   }
 }
 void
 vmprint(pagetable_t pagetable) {
   printf("page table %p\n", (void*)pagetable);
-  rec(pagetable, 1);
+  rec(pagetable, 2, 0);
 }
 #endif
-
 
 
 // add a mapping to the kernel page table.
