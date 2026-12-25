@@ -143,8 +143,28 @@ walkaddr(pagetable_t pagetable, uint64 va)
 
 #if defined(LAB_PGTBL) || defined(SOL_MMAP) || defined(SOL_COW)
 void
+rec(pagetable_t pagetable, int depth)
+{
+  for(int i = 0; i < 512; i++){
+    pte_t pte = pagetable[i];
+    if((pte & PTE_V)){
+
+      uint64 pa = PTE2PA(pte);
+
+      for(int d = 0; d < depth; d++)
+        printf(" ..");
+
+      printf("%d: pte %p pa %p\n", i, (void*)pte, (void*)pa);
+
+      if(!(pte & (PTE_R|PTE_W|PTE_X)))
+        rec((pagetable_t)pa, depth + 1);
+    }
+  }
+}
+void
 vmprint(pagetable_t pagetable) {
-  // your code here
+  printf("page table %p\n", (void*)pagetable);
+  rec(pagetable, 1);
 }
 #endif
 
